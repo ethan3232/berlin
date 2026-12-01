@@ -140,7 +140,7 @@ dialog::backdrop{background:#000a}
 .zone{margin:22px 0 10px;border-bottom:2px solid var(--line);padding-bottom:6px}.zone h3{margin:0;font-size:22px}.zone .mut{margin:2px 0 0}
 .ichips button{flex:1 0 auto;padding:8px 14px}.ichips b{font:800 16px Archivo}
 .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
-.idea{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;box-shadow:inset 0 5px 0 var(--c)}
+.idea{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;box-shadow:inset 0 5px 0 var(--c)}.fimg{display:block;position:relative;margin:-11px -16px 12px;height:190px;border-radius:16px 16px 0 0;background:var(--line) center/cover no-repeat;text-decoration:none}.fimg span{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font:600 13px Archivo}.fimg em{position:absolute;right:8px;bottom:6px;font:600 10px Archivo;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px;font-style:normal}
 .idea h3{margin:10px 0 0}.idea p{margin:6px 0 0;font-size:15px}
 .ih{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
 .ic{background:var(--c);color:#fff;font:700 12px 'Archivo Narrow',sans-serif;padding:2px 9px;border-radius:5px}
@@ -473,7 +473,7 @@ function rMapa(){
   <p class="mut">Los tiempos son aproximados. Para cambiar la ruta, edita los planes en la pestaña Días: al cambiar el sitio, el día o la hora, el mapa se actualiza solo. En «Cómo llegar desde el sitio anterior» puedes poner la ruta que prefiráis.</p></article>`;
 }
 let lmap=null;
-function drawMap(){
+const FIMG={'f-oberbaum':'de:Oberbaumbrücke','f-eastside':'de:East Side Gallery','f-kma':'de:Strausberger Platz','f-schwarzenberg':'de:Haus Schwarzenberg','f-museumsinsel-u5':'de:U-Bahnhof Museumsinsel','f-jsg':'de:James-Simon-Galerie','f-alex':'de:Urania-Weltzeituhr','f-sony':'de:Sony Center','f-kulturforum':'de:Neue Nationalgalerie','f-bundestag-u5':'de:U-Bahnhof Bundestag','f-mauerpark':'de:Mauerpark','f-oranien':'de:U-Bahnhof Kottbusser Tor','f-raw':'de:RAW-Gelände','f-warschauer':'en:Bahnhof Berlin Warschauer Straße','f-bernauer-tower':'de:Gedenkstätte Berliner Mauer'};const FIMGC={};async function loadFotos(){for(const a of document.querySelectorAll('.fimg[data-wp]:not([data-ok])')){a.dataset.ok=1;const [l,t]=a.dataset.wp.split(':');if(!t){a.remove();continue}try{let j=FIMGC[a.dataset.wp];if(!j){j=await (await fetch('https://'+l+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t))).json();FIMGC[a.dataset.wp]=j}const src=(j.originalimage&&j.originalimage.width<=1600?j.originalimage.source:null)||(j.thumbnail&&j.thumbnail.source.replace(/\/\d+px-/,'/800px-'));if(!src)throw 0;a.style.backgroundImage=`url("${src}")`;a.href=(j.content_urls&&j.content_urls.mobile.page)||'#';a.innerHTML='<em>Foto: Wikipedia</em>'}catch(e){a.remove()}}}function drawMap(){
   const el=document.getElementById('lmap');if(!el||!window.L||!window.__mp)return;
   if(lmap){lmap.remove();lmap=null}
   const {pts,legs,c}=window.__mp;
@@ -487,7 +487,7 @@ function drawMap(){
 function rFotos(){
   const byDay=DAYS.map(x=>({x,l:FOTOS.filter(f=>f.day===x.d)})).filter(g=>g.l.length);
   return`<h2>Spots para fotos</h2><p class="mut">Sitios urbanos para fotos tipo streetwear, ordenados por el día en que os pillan de camino. Cada uno lleva un consejo para el encuadre.</p>
-  ${byDay.map(({x,l})=>`<div class="zone"><h3 style="color:${x.c}">${x.n} ${x.s}</h3><p class="mut">Cerca de lo que hacéis ese día</p></div><div class="igrid">${l.map(f=>{const used=items.some(i=>i.ideaId===f.id&&i.day);return`<article class="idea foto" style="--c:${x.c}"><div class="ih"><span class="ic">Foto</span><span class="ipr">${esc(f.z)}</span></div><h3>${esc(f.n)}</h3><p>${esc(f.d)}</p><p class="iw"><b>Truco:</b> ${esc(f.tip)}</p>${used?'<p class="iused">Ya está en el plan</p>':''}<div class="ia"><a class="btn" href="${esc(route(f.q+', Berlin'))}" target="_blank" rel="noopener">Ruta</a><button class="pri" data-act="addfoto" data-id="${esc(f.id)}">Añadir al ${esc(x.k)}</button></div></article>`}).join('')}</div>`).join('')}`;
+  ${byDay.map(({x,l})=>`<div class="zone"><h3 style="color:${x.c}">${x.n} ${x.s}</h3><p class="mut">Cerca de lo que hacéis ese día</p></div><div class="igrid">${l.map(f=>{const used=items.some(i=>i.ideaId===f.id&&i.day);return`<article class="idea foto" style="--c:${x.c}"><a class="fimg" data-wp="${FIMG[f.id]||''}" target="_blank" rel="noopener"><span>Cargando foto…</span></a><div class="ih"><span class="ic">Foto</span><span class="ipr">${esc(f.z)}</span></div><h3>${esc(f.n)}</h3><p>${esc(f.d)}</p><p class="iw"><b>Truco:</b> ${esc(f.tip)}</p>${used?'<p class="iused">Ya está en el plan</p>':''}<div class="ia"><a class="btn" href="${esc(route(f.q+', Berlin'))}" target="_blank" rel="noopener">Ruta</a><button class="pri" data-act="addfoto" data-id="${esc(f.id)}">Añadir al ${esc(x.k)}</button></div></article>`}).join('')}</div>`).join('')}`;
 }
 function addFoto(id){
   const f=FOTOS.find(x=>x.id===id);if(!f)return;
@@ -627,7 +627,7 @@ function render(){
   $('#maleta').innerHTML=rMaleta();$('#gastos').innerHTML=rGastos();
   document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(k in m&&(!e.dataset.info||k===f))e.value=m[k]});
   if(f){const e=document.querySelector(`[data-k="${f}"]`);if(e)e.focus()}
-  if(location.hash==='#mapa')drawMap();
+  if(location.hash==='#mapa')drawMap();if(location.hash==='#fotos')loadFotos();
 }
 function tab(){
   const h=location.hash.slice(1),t=TABS.includes(h)?h:'viaje';
@@ -721,7 +721,7 @@ document.addEventListener('change',e=>{
 function setView(v){document.documentElement.dataset.view=v;document.querySelectorAll('.vsw button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===v)));try{localStorage.setItem('berlin-view',v)}catch(_){}}
 let v0=null;try{v0=localStorage.getItem('berlin-view')}catch(_){}
 setView(v0==='movil'||v0==='ordenador'?v0:(innerWidth<700?'movil':'ordenador'));
-window.addEventListener('hashchange',()=>{tab();if(location.hash==='#mapa')setTimeout(drawMap,30)});
+window.addEventListener('hashchange',()=>{tab();if(location.hash==='#mapa')setTimeout(drawMap,30);if(location.hash==='#fotos')setTimeout(loadFotos,30)});
 tab();render();
 // ===== Firebase =====
 const FIREBASE_CONFIG=window.FIREBASE_CONFIG;
