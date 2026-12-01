@@ -216,8 +216,8 @@ dialog::backdrop{background:#000a}
 #login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}#login[hidden]{display:none}
 .lbox{max-width:360px;width:100%;text-align:center}.lbox h2{font-size:48px;margin:18px 0 6px}.lbox p{color:var(--mut)}.lbox .pri{width:100%;margin-top:10px}
 .flagbar{height:14px;border-radius:4px;background:linear-gradient(#000 0 33.3%,#DD0000 33.3% 66.6%,#FFCE00 66.6%)}
-.lmap{height:380px;border-radius:14px;margin:8px 0;border:1px solid var(--line);z-index:0}
-.lnum{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--c);display:grid;place-items:center;font:800 11px Archivo;color:#000;box-sizing:border-box}
+.lmap{height:min(62vh,520px);border-radius:16px;margin:8px 0;border:1px solid var(--line);z-index:0;overflow:hidden}
+.lpin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#fff;border:4px solid var(--c);box-sizing:border-box;box-shadow:0 3px 8px rgba(0,0,0,.35);display:grid;place-items:center}.lpin span{transform:rotate(45deg);font:800 13px Archivo;color:#111}.lpin.fx{background:var(--c)}.lpin.fx span{color:#fff}.lpin.lh{background:#111;border-color:#FFCE00}.lpin.lh span{font-size:14px}.lleg{display:inline-block;white-space:nowrap;transform:translate(-50%,-50%);background:#fff;color:#111;border:2px solid var(--c);border-radius:999px;padding:2px 8px;font:700 11px Archivo;box-shadow:0 2px 6px rgba(0,0,0,.25)}.lpop .leaflet-popup-content-wrapper{border-radius:12px;font:600 14px Archivo}.lmap .leaflet-control-zoom a{border-radius:10px!important;margin:4px;border:none!important;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .lnum.fx{background:var(--c);color:#fff}.lhome{width:24px;height:24px;border-radius:5px;background:#000;color:#FFCE00;display:grid;place-items:center;font:800 12px Archivo}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
@@ -466,7 +466,7 @@ function rMapa(){
   <div class="dpick" role="tablist">${DAYS.map(y=>`<button role="tab" aria-selected="${y.d===x.d}" data-act="pickday" data-day="${y.d}" class="${y.d===x.d?'on':''}" style="--c:${y.c}"><span>${y.n.slice(0,3)}</span><b>${y.s.split(' ')[0]}</b></button>`).join('')}</div>
   <article class="card mapc" style="--c:${x.c}"><div class="ch"><b>${x.n} ${x.s}</b><span class="mut">${pts.filter(p=>!p.home).length} paradas · unos ${Math.floor(tmin/60)?Math.floor(tmin/60)+' h ':''}${tmin%60} min de trayectos · ${tkm.toFixed(1).replace('.',',')} km</span></div>
   ${pts.length>1?(window.L?'<div id="lmap" class="lmap"></div>':`<svg class="smap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ruta del día"><rect width="${W}" height="${H}" rx="14" fill="var(--bg)"/>${bg}${lines}${hotel}${dots}</svg>`)+`
-  <div class="mleg"><span><i class="ls"></i>Transporte</span><span><i class="ld"></i>A pie</span><span><i class="lh">H</i>Hotel</span><span><i class="lr"></i>Río Spree</span></div><p class="mut">Toca una línea para ver el tiempo del tramo o un número para ver la parada.</p>`:'<p class="empty">Este día aún no tiene sitios con ubicación.</p>'}
+  <div class="mleg"><span><i class="ls"></i>Transporte</span><span><i class="ld"></i>A pie</span><span><i class="lh">H</i>Hotel</span>${window.L?'':'<span><i class="lr"></i>Río Spree</span>'}</div><p class="mut">Toca una línea para ver el tiempo del tramo o un número para ver la parada.</p>`:'<p class="empty">Este día aún no tiene sitios con ubicación.</p>'}
   <p><a class="btn pri" href="${esc(full)}" target="_blank" rel="noopener">Abrir la ruta completa en Google Maps</a></p></article>
   <article class="card"><h3>Paradas y trayectos</h3><ol class="route">${rows||'<li class="empty">Sin paradas.</li>'}</ol>
   ${noGeo.length?`<p class="mut">No salen en el mapa (no tienen ubicación): ${noGeo.map(p=>esc(p.text)).join(', ')}.</p>`:''}
@@ -477,12 +477,12 @@ function drawMap(){
   const el=document.getElementById('lmap');if(!el||!window.L||!window.__mp)return;
   if(lmap){lmap.remove();lmap=null}
   const {pts,legs,c}=window.__mp;
-  lmap=L.map(el,{zoomControl:true,attributionControl:true});
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(lmap);
+  lmap=L.map(el,{zoomControl:false,attributionControl:true,scrollWheelZoom:false});L.control.zoom({position:'bottomright'}).addTo(lmap);lmap.attributionControl.setPrefix(false);
+  const dk=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light';L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/'+(dk?'dark_all':'voyager')+'/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(lmap);
   let n=0;const ll=pts.map(p=>[p.lat,p.lng]);
-  pts.slice(1).forEach((b,j)=>{const a=pts[j],l=legs[j];L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:c,weight:l.walk?3:5,dashArray:l.walk?'6 8':null,opacity:.85}).addTo(lmap).bindTooltip((l.walk?'A pie':'Transporte')+' · '+l.min+' min')});
-  pts.forEach(p=>{const html=p.home?'<div class="lhome">H</div>':`<div class="lnum${p.fixed?' fx':''}" style="--c:${c}">${++n}</div>`;L.marker([p.lat,p.lng],{icon:L.divIcon({html,className:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(lmap).bindPopup(esc(p.text)+(p.time?' · '+esc(p.time):''))});
-  lmap.fitBounds(L.latLngBounds(ll).pad(.15));
+  pts.slice(1).forEach((b,j)=>{const a=pts[j],l=legs[j],ab=[[a.lat,a.lng],[b.lat,b.lng]];L.polyline(ab,{color:dk?'#000':'#fff',weight:l.walk?7:10,opacity:.9,lineCap:'round'}).addTo(lmap);const pl=L.polyline(ab,{color:c,weight:l.walk?4:6,dashArray:l.walk?'2 10':null,opacity:1,lineCap:'round'}).addTo(lmap);const mid=[(a.lat+b.lat)/2,(a.lng+b.lng)/2];if(hav([a.lat,a.lng],[b.lat,b.lng])>0.25)L.marker(mid,{interactive:false,icon:L.divIcon({className:'',html:`<span class="lleg" style="--c:${c}">${l.walk?'🚶':'🚆'} ${l.min}′</span>`,iconSize:null})}).addTo(lmap);pl.bindTooltip((l.walk?'A pie':'Transporte')+' · '+l.min+' min · '+esc(l.txt||''),{sticky:true})});
+  pts.forEach(p=>{const home=p.home;const html=home?'<div class="lpin lh"><span>🛏️</span></div>':`<div class="lpin${p.fixed?' fx':''}" style="--c:${c}"><span>${++n}</span></div>`;L.marker([p.lat,p.lng],{zIndexOffset:home?0:1000,icon:L.divIcon({html,className:'',iconSize:[34,42],iconAnchor:[17,40],popupAnchor:[0,-36]})}).addTo(lmap).bindPopup(`<b>${esc(home?'Hotel Scandic':p.text)}</b>${p.time?`<br><span>${esc(p.time)}</span>`:''}`,{className:'lpop'})});
+  const city=pts.filter(p=>hav([p.lat,p.lng],HOTEL)<12).map(p=>[p.lat,p.lng]);lmap.fitBounds(L.latLngBounds(city.length>1?city:ll),{padding:[36,36],maxZoom:16});
 }
 function rFotos(){
   const byDay=DAYS.map(x=>({x,l:FOTOS.filter(f=>f.day===x.d)})).filter(g=>g.l.length);
