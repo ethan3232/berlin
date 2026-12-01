@@ -9,10 +9,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
-<style>
+<style>[hidden]{display:none!important}
 /* VOICE: practical, cheerful planner for two people on a phone
    (German flag palette: black, red, gold)
    IDEA: a BVG U-Bahn line: each day of the trip is a station
@@ -246,7 +246,7 @@ dialog::backdrop{background:#000a}
 </div></main>
 <dialog id="dlg"><form id="frm" novalidate><h3 id="dlgT"></h3><div id="dlgF"></div><p class="err" id="dlgE"></p><div class="dbtn"><button type="button" data-act="close">Cancelar</button><button class="pri" type="submit" id="dlgS">Guardar</button></div></form></dialog>
 <div id="toast" role="status"></div>
-<div id="login"><div class="lbox"><div class="flagbar"></div><h2>Berlín</h2><p id="lmsg">Entrad con vuestra cuenta de Google para ver y editar el viaje.</p><button class="pri" id="lbtn">Entrar con Google</button><button class="lnk" id="lout" hidden>Cerrar sesión</button></div></div>
+<div id="login"><div class="lbox"><div class="flagbar"></div><h2>BERLÍN 🇩🇪</h2><p id="lmsg">Entrad con vuestra cuenta de Google para ver y editar el viaje.</p><button class="pri" id="lbtn">Entrar con Google</button><button class="lnk" id="lout" hidden>Cerrar sesión</button></div></div>
 <script>
 {
 const DAYS=[{d:'2026-12-29',n:'Martes',s:'29 dic',k:'Ma 29',tag:'Llegada',c:'#224f86',m:'diciembre 2026'},{d:'2026-12-30',n:'Miércoles',s:'30 dic',k:'Mi 30',c:'#16683d',m:'diciembre 2026'},{d:'2026-12-31',n:'Jueves',s:'31 dic',k:'Ju 31',tag:'Nochevieja',c:'#c8341b',m:'diciembre 2026',fw:1},{d:'2027-01-01',n:'Viernes',s:'1 ene',k:'Vi 1',tag:'Año Nuevo',c:'#7a5aa6',m:'enero 2027',fw:1},{d:'2027-01-02',n:'Sábado',s:'2 ene',k:'Sá 2',c:'#0e7c86',m:'enero 2027'},{d:'2027-01-03',n:'Domingo',s:'3 ene',k:'Do 3',tag:'Vuelta',c:'#7e5330',m:'enero 2027'}];
@@ -740,9 +740,9 @@ function start(){
   fdb.collection('items').onSnapshot({includeMetadataChanges:true},s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));clearTimeout(timer);setSt(s.metadata.fromCache?'Sin conexión · copia guardada':'En directo · compartido');render()},e=>{clearTimeout(timer);setSt(e&&e.code==='permission-denied'?'Sin permiso':'Error de conexión')});
   fdb.doc('trip/info').onSnapshot(s=>{info=s.exists?{...s.data()}:{};render()},()=>{});
 }
-$('#lbtn').addEventListener('click',async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await auth.signInWithPopup(p)}catch(e){if(e&&/popup|operation-not-supported/.test(e.code||''))auth.signInWithRedirect(p);else $('#lmsg').textContent='No se pudo entrar: '+(e&&e.message||'error')}});
+$('#lbtn').addEventListener('click',async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await auth.signInWithPopup(p)}catch(e){if(e&&/operation-not-supported/.test(e.code||''))auth.signInWithRedirect(p);else $('#lmsg').textContent='No se pudo entrar ('+(e&&e.code||'error')+'). Si es por ventanas emergentes, permítelas y vuelve a pulsar.'}});
 $('#lout').addEventListener('click',()=>auth.signOut());
-auth.onAuthStateChanged(u=>{
+auth.getRedirectResult().catch(e=>{$('#lmsg').textContent='No se pudo entrar ('+(e&&e.code||'error')+')'});auth.onAuthStateChanged(u=>{
   if(u&&ALLOWED.includes((u.email||'').toLowerCase())){$('#login').hidden=true;start()}
   else if(u){$('#login').hidden=false;$('#lmsg').textContent='La cuenta '+u.email+' no tiene acceso a este viaje.';$('#lout').hidden=false;$('#lbtn').hidden=true}
   else{$('#login').hidden=false;$('#lout').hidden=true;$('#lbtn').hidden=false}
