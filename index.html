@@ -229,11 +229,11 @@ dialog::backdrop{background:#000a}
 <p class="sub">29 dic 2026 – 3 ene 2027 · Izan y Kira · 5 noches</p>
 </div></div>
 <div class="fr"><div class="wrap">
-<div class="kpis"><div><b id="cd">–</b>para salir</div><div><b id="tot">0 €</b>gasto previsto</div><div><b id="pp">0 €</b>por persona</div><span class="st" id="st">Conectando…</span></div>
+<div class="kpis"><div><b id="cd">–</b>para salir</div><span class="st" id="st">Conectando…</span></div>
 </div></div>
 <div class="fg"><div class="wrap"><ol class="uline" id="uline"></ol></div></div>
 </header>
-<nav class="tabs" aria-label="Secciones"><a href="#viaje">Viaje</a><a href="#dias">Días</a><a href="#ideas">Ideas</a><a href="#fotos">Fotos</a><a href="#entradas">Entradas</a><a href="#maleta">Maleta</a><a href="#gastos">Gastos</a><a href="#mapa">Mapa</a></nav>
+<nav class="tabs" aria-label="Secciones"><a href="#viaje">Viaje</a><a href="#dias">Días</a><a href="#ideas">Ideas</a><a href="#fotos">Fotos</a><a href="#entradas">Entradas</a><a href="#maleta">Maleta</a><a href="#mapa">Mapa</a></nav>
 <main><div class="wrap">
 <section class="panel" id="viaje"></section>
 <section class="panel" id="dias"></section>
@@ -259,7 +259,7 @@ return`<svg viewBox="0 0 400 60" preserveAspectRatio="xMidYMax slice" aria-hidde
 const CATS={transporte:'Transporte',comidas:'Comidas',museos:'Museos y entradas',ocio:'Ocio y fiesta',compras:'Compras',otros:'Otros'};
 const DEF={ticket:'museos',plan:'otros'};
 const PACK=['Documentos','Ropa','Aseo','Maquillaje','Electrónica','Otros'];
-const TABS=['viaje','dias','ideas','fotos','entradas','maleta','gastos','mapa'];
+const TABS=['viaje','dias','ideas','fotos','entradas','maleta','mapa'];
 const TITLES={plan:'plan',ticket:'entrada o reserva',gasto:'gasto',doc:'documento',buy:'cosa que comprar',pack:'cosa para la maleta'};
 let db=null,assets=null,items=[],info={},writable=true,form=null;
 const $=s=>document.querySelector(s);
@@ -296,7 +296,7 @@ const pers=()=>2;
 function head(){
   const start=new Date('2026-12-29T06:10:00+01:00'),end=new Date('2027-01-03T23:35:00+01:00'),now=new Date();
   let cd;if(now<start){const d=Math.ceil((start-now)/864e5);cd=d===1?'1 día':d+' días'}else if(now<=end)cd='¡Ya!';else cd='Hecho';
-  $('#cd').textContent=cd;const{sum}=totals();$('#tot').textContent=eur(sum);$('#pp').textContent=eur(sum/pers());
+  $('#cd').textContent=cd;
 }
 $('#uline').innerHTML=DAYS.map(x=>`<li><button data-act="goday" data-day="${x.d}" class="${x.d==='2026-12-31'?'star':''}" style="--c:${x.c}" aria-label="${x.n} ${x.s}"><i></i>${x.k}</button></li>`).join('');
 
@@ -400,7 +400,7 @@ function rIdeas(){
 }
 function addIdea(id){
   const i=IDEAS.find(x=>x.id===id);if(!i)return;
-  openForm('Añadir: '+i.n,[{k:'day',l:'Día',t:'select',o:dayOpts()},{k:'time',l:'Hora',t:'time'},{k:'price',l:'Precio total para los dos (€) · se suma a Gastos',t:'number'}],{day:i.day||curDay,price:i.p?i.p*2:''},async out=>{
+  openForm('Añadir: '+i.n,[{k:'day',l:'Día',t:'select',o:dayOpts()},{k:'time',l:'Hora',t:'time'},{k:'price',l:'Precio total para los dos (€)',t:'number'}],{day:i.day||curDay,price:i.p?i.p*2:''},async out=>{
     const obj={kind:'plan',text:i.n,place:i.q,day:out.day,time:out.time,price:out.price,cat:ICAT_TO[i.c],notes:[i.how?'Cómo llegar: '+i.how:'',i.w||''].filter(Boolean).join(' · '),ideaId:i.id,ts:Date.now()};if(GEO[i.id]){obj.lat=GEO[i.id][0];obj.lng=GEO[i.id][1]}
     const ok=await w(()=>col().doc().set(obj));if(ok){toast('Añadido al '+dayName(out.day))}return ok;
   });
@@ -567,7 +567,7 @@ function rCompras(){
   return`<h2>Cosas que comprar</h2><article class="card">${prog(l)}
   <ul class="list">${l.map(i=>chk(i,true)).join('')||'<li class="empty">La lista está vacía.</li>'}</ul>
   <form class="quick add" data-kind="buy"><input name="text" data-k="b-t" placeholder="Ej: candado para la maleta" aria-label="Qué comprar"><input name="price" data-k="b-p" type="number" step="0.01" inputmode="decimal" placeholder="€" aria-label="Precio"><button class="pri">Añadir</button></form>
-  <p class="mut">Total de la lista: <b>${eur(sum)}</b> (se suma a Gastos)</p></article>`;
+  <p class="mut">Total de la lista: <b>${eur(sum)}</b></p></article>`;
 }
 const WHO={izan:{n:'Izan',c:'#224f86'},kira:{n:'Kira',c:'#b0306b'}};
 const BAGT={
@@ -637,11 +637,11 @@ function tab(){
 const dayOpts=b=>[...(b?[['','Sin día']]:[]),...DAYS.map(x=>[x.d,`${x.n} ${x.s}`])];
 const catOpts=Object.entries(CATS);
 const F={
-  plan:[{k:'text',l:'Qué vais a hacer'},{k:'price',l:'Precio total (€) · se suma a Gastos',t:'number'},{k:'day',l:'Día',t:'select',o:dayOpts()},{k:'time',l:'Hora',t:'time'},{k:'place',l:'Lugar'},{k:'via',l:'Cómo llegar desde el sitio anterior'},{k:'cat',l:'Tipo de gasto',t:'select',o:catOpts},{k:'notes',l:'Notas',t:'area'}],
-  ticket:[{k:'text',l:'Entrada o reserva'},{k:'price',l:'Precio total (€) · se suma a Gastos',t:'number'},{k:'day',l:'Día',t:'select',o:dayOpts(1)},{k:'time',l:'Hora',t:'time'},{k:'place',l:'Lugar'},{k:'code',l:'Código de reserva'},{k:'cat',l:'Tipo de gasto',t:'select',o:catOpts},{k:'file',l:'Archivo de la entrada (PDF o imagen)',t:'file'},{k:'notes',l:'Notas',t:'area'}],
+  plan:[{k:'text',l:'Qué vais a hacer'},{k:'price',l:'Precio total (€)',t:'number'},{k:'day',l:'Día',t:'select',o:dayOpts()},{k:'time',l:'Hora',t:'time'},{k:'place',l:'Lugar'},{k:'via',l:'Cómo llegar desde el sitio anterior'},{k:'cat',l:'Tipo de gasto',t:'select',o:catOpts},{k:'notes',l:'Notas',t:'area'}],
+  ticket:[{k:'text',l:'Entrada o reserva'},{k:'price',l:'Precio total (€)',t:'number'},{k:'day',l:'Día',t:'select',o:dayOpts(1)},{k:'time',l:'Hora',t:'time'},{k:'place',l:'Lugar'},{k:'code',l:'Código de reserva'},{k:'cat',l:'Tipo de gasto',t:'select',o:catOpts},{k:'file',l:'Archivo de la entrada (PDF o imagen)',t:'file'},{k:'notes',l:'Notas',t:'area'}],
   gasto:[{k:'text',l:'Concepto'},{k:'price',l:'Importe (€)',t:'number'},{k:'cat',l:'Categoría',t:'select',o:catOpts},{k:'day',l:'Día',t:'select',o:dayOpts(1)}],
   doc:[{k:'text',l:'Nombre del documento'},{k:'file',l:'Archivo (PDF o imagen)',t:'file'}],
-  buy:[{k:'text',l:'Qué comprar'},{k:'price',l:'Precio (€) · se suma a Gastos',t:'number'}],
+  buy:[{k:'text',l:'Qué comprar'},{k:'price',l:'Precio (€)',t:'number'}],
   pack:[{k:'text',l:'Qué meter'},{k:'owner',l:'De quién es',t:'select',o:OWN_OPTS},{k:'bag',l:'Dónde va',t:'select',o:BAG_OPTS},{k:'cat',l:'Tipo',t:'select',o:PACK.map(x=>[x,x])}]
 };
 const INF=[['ida.cia','Aerolínea ida'],['ida.vuelo','Nº de vuelo ida'],['ida.fecha','Fecha ida','date'],['ida.sale','Salida ida','time'],['ida.llega','Llegada ida','time'],['ida.de','Aeropuerto salida ida'],['ida.a','Aeropuerto llegada ida'],['ida.asientos','Asientos ida'],
