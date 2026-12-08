@@ -233,7 +233,7 @@ dialog::backdrop{background:#000a}
 </div></div>
 <div class="fg"><div class="wrap"><ol class="uline" id="uline"></ol></div></div>
 </header>
-<nav class="tabs" aria-label="Secciones"><a href="#viaje">Viaje</a><a href="#dias">Días</a><a href="#ideas">Ideas</a><a href="#fotos">Fotos</a><a href="#entradas">Entradas</a><a href="#maleta">Maleta</a><a href="#mapa">Mapa</a></nav>
+<nav class="tabs" aria-label="Secciones"><a href="#viaje">Viaje</a><a href="#dias">Días</a><a href="#ideas">Ideas</a><a href="#fotos">Fotos</a><a href="#entradas">Entradas</a><a href="#maleta">Maleta</a><a href="#hamburgo">Hamburgo</a><a href="#mapa">Mapa</a></nav>
 <main><div class="wrap">
 <section class="panel" id="viaje"></section>
 <section class="panel" id="dias"></section>
@@ -241,7 +241,7 @@ dialog::backdrop{background:#000a}
 <section class="panel" id="ideas"></section>
 <section class="panel" id="fotos"></section>
 <section class="panel" id="entradas"></section>
-<section class="panel" id="maleta"></section>
+<section class="panel" id="maleta"></section><section class="panel" id="hamburgo"></section>
 <section class="panel" id="gastos"></section>
 </div></main>
 <dialog id="dlg"><form id="frm" novalidate><h3 id="dlgT"></h3><div id="dlgF"></div><p class="err" id="dlgE"></p><div class="dbtn"><button type="button" data-act="close">Cancelar</button><button class="pri" type="submit" id="dlgS">Guardar</button></div></form></dialog>
@@ -259,7 +259,7 @@ return`<svg viewBox="0 0 400 60" preserveAspectRatio="xMidYMax slice" aria-hidde
 const CATS={transporte:'Transporte',comidas:'Comidas',museos:'Museos y entradas',ocio:'Ocio y fiesta',compras:'Compras',otros:'Otros'};
 const DEF={ticket:'museos',plan:'otros'};
 const PACK=['Documentos','Ropa','Aseo','Maquillaje','Electrónica','Otros'];
-const TABS=['viaje','dias','ideas','fotos','entradas','maleta','mapa'];
+const TABS=['viaje','dias','ideas','fotos','entradas','maleta','hamburgo','mapa'];
 const TITLES={plan:'plan',ticket:'entrada o reserva',gasto:'gasto',doc:'documento',buy:'cosa que comprar',pack:'cosa para la maleta'};
 let db=null,assets=null,items=[],info={},writable=true,form=null;
 const $=s=>document.querySelector(s);
@@ -547,7 +547,7 @@ function rDias(){
   ${list.length?`<ol class="tl">${list.map(stop).join('')}</ol>`:`<div class="dempty"><b>Día libre</b>Todavía no hay nada. Añade el primer plan.</div>`}
   <div class="dnav"><button data-act="pickday" data-day="${DAYS[i-1]?DAYS[i-1].d:''}" ${i?'':'disabled'} aria-label="Día anterior">←</button><button class="pri" data-act="new" data-kind="plan" data-day="${x.d}">Añadir plan</button><button data-act="pickday" data-day="${DAYS[i+1]?DAYS[i+1].d:''}" ${DAYS[i+1]?'':'disabled'} aria-label="Día siguiente">→</button></div></div>`;
 }
-function rEntradas(){
+const HB=[["07:05", "Salir hacia Berlin Hauptbahnhof", "Tren regional desde Potsdamer Platz, unos 5 minutos.", "Berlin Hauptbahnhof", 52.5251, 13.3694], ["07:37", "Tren a Hamburgo", "Ejemplo: ICE 07:37 → 09:24 (1 h 47). Comprobad el horario del 30 en el DB Navigator o mirad FlixTrain, que es más barato.", "Berlin Hauptbahnhof", 52.5251, 13.3694], ["09:30", "Rathaus, Alsterarkaden y Binnenalster", "Paseo de unos 15 minutos desde la estación.", "Hamburger Rathaus", 53.5503, 9.9925], ["10:30", "St. Nikolai, memorial de la guerra", "Iglesia bombardeada en la Segunda Guerra Mundial. Tiene ascensor a la torre con vistas.", "Mahnmal St. Nikolai", 53.5476, 9.9905], ["11:15", "Speicherstadt y Wasserschloss", "Almacenes de ladrillo sobre canales. Spot de fotos en el Wasserschloss.", "Wasserschloss Hamburg", 53.5441, 9.9978], ["11:45", "Miniatur Wunderland", "La maqueta de trenes más grande del mundo. Unos 22–25 € por persona; reservad hora online. Calculad 2 horas.", "Miniatur Wunderland", 53.5437, 9.9886], ["14:00", "Fischbrötchen en Landungsbrücken", "Comida barata: bocadillo de pescado en los muelles.", "St. Pauli Landungsbrücken", 53.5459, 9.9706], ["14:45", "Alter Elbtunnel y ferry 62", "Cruzad a pie el túnel bajo el río y coged el ferry 62 por el puerto con el billete normal de transporte.", "Alter Elbtunnel", 53.5456, 9.9663], ["15:30", "Elbphilharmonie Plaza al atardecer", "Mirador sobre el puerto, 5 € por persona. El sol se pone hacia las 16:00.", "Elbphilharmonie", 53.5413, 9.9841], ["17:00", "St. Pauli y Reeperbahn", "Beatles-Platz y Große Freiheit iluminadas.", "Beatles-Platz Hamburg", 53.5502, 9.9577], ["18:15", "Cena barata en St. Pauli", "", "Reeperbahn Hamburg", 53.5497, 9.962], ["19:35", "Tren de vuelta a Berlín", "Hay trenes cada media hora (unas 1 h 45 de viaje). El último sale hacia las 22:55.", "Hamburg Hauptbahnhof", 53.553, 10.0069]];const HBDAY='2026-12-30';function rHamburgo(){const on=items.filter(i=>i.src==='hamburgo').length;return`<h2>Excursión a Hamburgo</h2><p class="mut">Alternativa para el miércoles 30: un día entero en Hamburgo en tren.</p><article class="card"><h3>🚆 Trenes</h3><ul class="list"><li class="row"><span class="t">Ida</span><div><b>Berlin Hbf → Hamburg Hbf</b><br><span class="mut">Ejemplo ICE 07:37 → 09:24 · trenes cada media hora · 1 h 45–2 h</span></div></li><li class="row"><span class="t">Vuelta</span><div><b>Hamburg Hbf → Berlin Hbf</b><br><span class="mut">Ejemplo :35 → :21 · el último hacia las 22:55</span></div></li></ul><p class="mut">Precio: FlixTrain desde unos 7–10 €; ICE con Super Sparpreis desde unos 18 €. Comprad pronto, que suben.</p><p><a class="btn" href="https://www.bahn.de/reisen/view/verbindung/berlin/hamburg.shtml" target="_blank" rel="noopener">Ver trenes en bahn.de</a> <a class="btn" href="https://www.flixtrain.de/zug/hamburg" target="_blank" rel="noopener">Ver FlixTrain</a></p></article><article class="card"><h3>🗺️ Plan del día</h3><ul class="list">${HB.map(([t,n,d,p])=>`<li class="row"><span class="t">${t}</span><div><b>${esc(n)}</b>${d?`<p>${esc(d)}</p>`:''}<a href="${esc(maps(p+', '+(p.includes('Berlin')?'Berlin':'Hamburg')))}" target="_blank" rel="noopener">${esc(p)}</a></div></li>`).join('')}</ul><p>${on?`<button data-act="hbdel">Quitar Hamburgo del Mi 30</button> <span class="mut">Ya está en el plan del miércoles 30.</span>`:`<button class="pri" data-act="hbadd">Pasar este plan al Mi 30</button> <span class="mut">Se añade al día 30; los planes de Berlín de ese día no se borran.</span>`}</p></article>`}function rEntradas(){
   const t=of('ticket').sort((a,b)=>((a.day||'9')+(a.time||'')).localeCompare((b.day||'9')+(b.time||'')));
   return`<h2>Entradas y reservas</h2><article class="card"><p class="mut">Museos, tours, restaurantes… Si le pones día, aparece también en el plan de ese día.</p>
   <ul class="list">${t.map(i=>`<li class="row"><span class="t">${esc(i.time||'—')}</span><div><b>${esc(i.text)}</b><br><span class="mut">${esc(i.day?dayName(i.day):'Sin día')}${i.code?' · Código '+esc(i.code):''}</span>${i.place?`<br><a href="${esc(maps(i.place+', Berlin'))}" target="_blank" rel="noopener">${esc(i.place)}</a>`:''}${i.notes?`<p>${esc(i.notes)}</p>`:''}${i.fileId?'<br>'+fileA(i):''}</div><span class="p">${num(i.price)?eur(i.price):''}</span>${btns(i)}</li>`).join('')||'<li class="empty">Aún no hay entradas.</li>'}</ul>
@@ -618,7 +618,7 @@ function render(){
   const m={},a=document.activeElement,f=a&&a.dataset?a.dataset.k:null;
   document.querySelectorAll('[data-k]').forEach(e=>{m[e.dataset.k]=e.value});
   head();
-  $('#viaje').innerHTML=rViaje();$('#dias').innerHTML=rDias();$('#ideas').innerHTML=rIdeas();$('#mapa').innerHTML=rMapa();$('#fotos').innerHTML=rFotos();$('#entradas').innerHTML=rEntradas();
+  $('#viaje').innerHTML=rViaje();$('#dias').innerHTML=rDias();$('#ideas').innerHTML=rIdeas();$('#mapa').innerHTML=rMapa();$('#fotos').innerHTML=rFotos();$('#entradas').innerHTML=rEntradas();$('#hamburgo').innerHTML=rHamburgo();
   $('#maleta').innerHTML=rMaleta();$('#gastos').innerHTML=rGastos();
   document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(k in m&&(!e.dataset.info||k===f))e.value=m[k]});
   if(f){const e=document.querySelector(`[data-k="${f}"]`);if(e)e.focus()}
@@ -687,7 +687,7 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
-  if(a==='import'){$('#impo').innerHTML='<p class="mut">Pega aquí el texto copiado desde la web antigua.</p><textarea style="width:100%;height:120px"></textarea><p><button class="pri" data-act="doimport">Importar</button></p>';$('#impo textarea').focus();return}
+  if(a==='hbadd'){const ts=Date.now();for(let k=0;k<HB.length;k++){const [t,n,d,p,la,ln]=HB[k];await w(()=>col().doc().set({kind:'plan',text:n,place:p,day:HBDAY,time:t,price:0,cat:'otros',notes:d,src:'hamburgo',lat:la,lng:ln,ts:ts+k}))}toast('Plan de Hamburgo añadido al miércoles 30');return}  if(a==='hbdel'){for(const i of items.filter(i=>i.src==='hamburgo'))await w(()=>col().doc(i.id).delete());toast('Hamburgo quitado del día 30');return}  if(a==='import'){$('#impo').innerHTML='<p class="mut">Pega aquí el texto copiado desde la web antigua.</p><textarea style="width:100%;height:120px"></textarea><p><button class="pri" data-act="doimport">Importar</button></p>';$('#impo textarea').focus();return}
   if(a==='doimport'){let d;try{d=JSON.parse($('#impo textarea').value)}catch(_){$('#impo').insertAdjacentHTML('beforeend','<p class="err">El texto no es válido.</p>');return}
     const L=d.items||[];for(let k=0;k<L.length;k+=400){const bt=fdb.batch();L.slice(k,k+400).forEach(({id,...r})=>bt.set(fdb.collection('items').doc(id),r));await bt.commit()}
     if(d.info)await fdb.doc('trip/info').set(d.info,{merge:true});$('#impo').innerHTML=`<p>Importados ${L.length} elementos.</p>`;return}
